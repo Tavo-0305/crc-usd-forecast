@@ -108,7 +108,14 @@ def RNN(
     )
 
     params = {
-        
+        'input_chunk_length':input_chunk_l,
+        'output_chunk_length':output_chunk_l,
+        'hidden_dim':hidden_dim,
+        'n_rnn_layers':n_rnn_layers,
+        'dropout':dropout,
+        'n_epochs':n_epochs,
+        'batch_size':batch_size,
+        'random_state' : rand_s
     }
 
     model.fit(
@@ -126,9 +133,10 @@ def RNN(
     forecast = de_scale(forecast_)
     metrics = model_evaluation(val_data,forecast)
     visualize(val_data,forecast,model_name,metrics)
+    save_params(model_name,params,metrics)
 
 def LSTM(
-    train_data, val_data,
+    model_name,train_data, val_data,
     cov_train_data, cov_val_data,
     input_chunk_l, output_chunk_l,
     hidden_dim, n_rnn_layers,
@@ -146,6 +154,17 @@ def LSTM(
         random_state=rand_s
     )
 
+    params = {
+            'input_chunk_length':input_chunk_l,
+            'output_chunk_length':output_chunk_l,
+            'hidden_dim':hidden_dim,
+            'n_rnn_layers':n_rnn_layers,
+            'dropout':dropout,
+            'n_epochs':n_epochs,
+            'batch_size':batch_size,
+            'random_state' : rand_s
+        }
+
     model.fit(
         series=scale(train_data),
         past_covariates=scale(cov_train_data)
@@ -162,10 +181,10 @@ def LSTM(
     forecast = de_scale(forecast_)
     metrics = model_evaluation(val_data,forecast)
     visualize(val_data,forecast,'LSTM',metrics)
-    
+    save_params(model_name,params,metrics)
 
 def GRU(
-    train_data, val_data,
+    model_name,train_data, val_data,
     cov_train_data, cov_val_data,
     input_chunk_l, output_chunk_l,
     hidden_dim, n_rnn_layers,
@@ -183,6 +202,17 @@ def GRU(
         random_state=rand_s
     )
 
+    params = {
+                'input_chunk_length':input_chunk_l,
+                'output_chunk_length':output_chunk_l,
+                'hidden_dim':hidden_dim,
+                'n_rnn_layers':n_rnn_layers,
+                'dropout':dropout,
+                'n_epochs':n_epochs,
+                'batch_size':batch_size,
+                'random_state' : rand_s
+            }
+
     model.fit(
         series=scale(train_data),
         past_covariates=scale(cov_train_data)
@@ -198,11 +228,12 @@ def GRU(
     forecast = de_scale(forecast_)
     metrics = model_evaluation(val_data,forecast)
     visualize(val_data,forecast,'GRU',metrics)
-    
+    save_params(model_name,params,metrics)
     
 #Data Pull 
 sales_df = pd.read_csv('model_data/ventas.csv')
 cov_df = pd.read_csv('model_data/covariables.csv')
-
 data = data_splitter(sales_df,cov_df)
+
+
 
